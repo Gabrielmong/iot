@@ -79,6 +79,8 @@ export class ApiHarness {
   private readonly waits: (() => void)[] = [];
   manager!: DeviceManager;
   server!: RunningServer;
+  /** The services the server runs on (for calling one the way the app does, e.g. the scheduled Tuya sync). */
+  deps!: ServiceDeps;
   private readonly clients: Client[] = [];
 
   private constructor(readonly db: PrismaClient) {}
@@ -134,6 +136,7 @@ export class ApiHarness {
       deployer: opts.deployer ?? unavailableDeployer,
       log,
     };
+    h.deps = deps;
     h.server = await startServer(deps, { port: 0, host: "127.0.0.1", log, sessionCheckMs: opts.sessionCheckMs, webDist: opts.webDist, androidApkDir: opts.androidApkDir, agentDir: opts.agentDir, mseAuthTimeoutMs: opts.mseAuthTimeoutMs, viewerSweepMs: opts.viewerSweepMs });
     return h;
   }

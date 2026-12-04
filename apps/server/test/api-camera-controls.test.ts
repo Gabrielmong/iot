@@ -167,7 +167,10 @@ describe("settings", () => {
   });
 });
 
-/** A fake cloud where each call takes `delayFor(props)` ms and lands at the camera ("effects") only when it resolves. */
+/**
+ * A fake cloud where each call takes `delayFor(props)` ms and lands at the camera ("effects") only when it resolves.
+ * `started()` counts the calls made so far (in flight or done).
+ */
 function slowCloud(delayFor: (p: Record<string, unknown>) => number, failFor: (p: Record<string, unknown>, n: number) => boolean = () => false) {
   const effects: Record<string, unknown>[] = [];
   let n = 0;
@@ -177,7 +180,7 @@ function slowCloud(delayFor: (p: Record<string, unknown>) => number, failFor: (p
     if (failFor(p, call)) throw new Error("cloud down");
     effects.push(p);
   };
-  return { effects, issue };
+  return { effects, issue, started: () => n };
 }
 const isStop = (p: Record<string, unknown>) => "ptz_stop" in p;
 const slow = SAFETY_STOP_MS + 6000;
@@ -188,6 +191,8 @@ describe("review fixes: the camera is never left moving", () => {
     const { token, cam } = await start({ issue: cloud.issue });
     await h.ok(token, MOVE, { id: cam, d: "LEFT" });
     const repeat = h.ok(token, MOVE, { id: cam, d: "LEFT" });
+    // Two requests in flight can reach the server in either order; send the stop only once the repeat is on its way.
+    await vi.waitFor(() => expect(cloud.started()).toBe(2), { timeout: 2000, interval: 5 });
     await h.ok(token, STOP, { id: cam });
     await repeat;
     await new Promise((r) => setTimeout(r, 400));

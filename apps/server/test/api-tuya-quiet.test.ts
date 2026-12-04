@@ -5,6 +5,7 @@ import { decryptSecret, encryptSecret } from "../src/secrets.js";
 import { SettingKey } from "../src/settings-keys.js";
 import { ApiHarness, KEY, type HarnessOptions } from "./api-harness.js";
 import { closeDb } from "./helpers.js";
+import { syncTuyaKeys } from "../src/services/tuya-sync.js";
 
 let h: ApiHarness;
 afterEach(() => h?.stop());
@@ -76,7 +77,7 @@ describe("Tuya sync finds devices that never broadcast", () => {
     expect(await h.db.device.findUniqueOrThrow({ where: { id } })).toMatchObject({ ip: "192.168.0.77", adopted: true });
   });
 
-  it("shares one run between overlapping syncs", async () => {
+  it("a sync started while another is running shares its run", async () => {
     let calls = 0;
     let release!: () => void;
     const gate = new Promise<void>((r) => (release = r));
@@ -85,12 +86,13 @@ describe("Tuya sync finds devices that never broadcast", () => {
       await gate;
       return [bulb("bfloud", "Loud")];
     };
-    const { token } = await start([], [], {}, { tuyaCloud: () => ({ listDevices }) });
-    const first = h.ok(token, SYNC);
-    const second = h.ok(token, SYNC);
+    await start([], [], {}, { tuyaCloud: () => ({ listDevices }) });
+    // Called directly (as the scheduler and the API resolver do): two HTTP requests could arrive in either order.
+    const first = syncTuyaKeys(h.deps);
     await vi.waitFor(() => expect(calls).toBe(1));
+    const second = syncTuyaKeys(h.deps);
     release();
-    expect((await first).syncTuyaKeys).toEqual((await second).syncTuyaKeys);
+    expect(await second).toEqual(await first);
     expect(calls).toBe(1);
   });
 });
