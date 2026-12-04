@@ -8,7 +8,7 @@ export const KIND_LABELS = {
   UNKNOWN: 'Unknown',
 } as const
 
-export const BRAND_LABELS = { TUYA: 'Tuya', KASA: 'Kasa', GOVEE: 'Govee', SWANN: 'Swann', ANDROID_TV: 'Android TV', SAMSUNG: 'Samsung', HISENSE: 'Hisense', WOL: 'Wake-on-LAN' } as const
+export const BRAND_LABELS = { TUYA: 'Tuya', KASA: 'Kasa', GOVEE: 'Govee', SWANN: 'Swann', ANDROID_TV: 'Android TV', SAMSUNG: 'Samsung', HISENSE: 'Hisense', WOL: 'Wake-on-LAN', GROUP: 'Group' } as const
 
 export const STATUS_LABELS = {
   OK: 'OK',

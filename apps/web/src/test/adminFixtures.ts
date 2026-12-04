@@ -1,7 +1,7 @@
 import type { AdminDeviceFieldsFragment } from '../gql/graphql'
 
 export type AdminDeviceOpts = Partial<
-  Pick<AdminDeviceFieldsFragment, 'id' | 'name' | 'brand' | 'kind' | 'model' | 'ip' | 'adopted' | 'parentId' | 'status' | 'hasKey' | 'lastSeenAt' | 'room' | 'online' | 'testable' | 'testBlockedReason' | 'mac'>
+  Pick<AdminDeviceFieldsFragment, 'id' | 'name' | 'brand' | 'kind' | 'model' | 'ip' | 'adopted' | 'parentId' | 'status' | 'hasKey' | 'lastSeenAt' | 'room' | 'online' | 'testable' | 'testBlockedReason' | 'mac' | 'groupId' | 'memberIds'>
 >
 
 /** An admin device as the server returns it (with `__typename`s so the Apollo cache normalizes it). */
@@ -25,6 +25,8 @@ export function adminDeviceFixture(o: AdminDeviceOpts = {}): AdminDeviceFieldsFr
     testable: o.testable ?? false,
     testBlockedReason: o.testBlockedReason ?? null,
     mac: o.mac ?? null,
+    groupId: o.groupId ?? null,
+    memberIds: o.memberIds ?? [],
   } as AdminDeviceFieldsFragment
 }
 

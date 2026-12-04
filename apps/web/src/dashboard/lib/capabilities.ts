@@ -27,8 +27,16 @@ export const opensDetailsOnTap = isCamera
 /** Whether a tap may toggle (or, for a computer, wake) the device right now. */
 export const canToggle = (d: Device) => (isSwitchable(d) || isTv(d) || isComputer(d)) && !needsSetup(d) && d.state.online
 
+type Capable = Pick<Device, 'kind' | 'brand'> & { members?: readonly Pick<Device, 'kind' | 'brand'>[] }
+
+/** Govee and Tuya lights dim and change color; a group does only if it has members and all of them do. */
+function hasFullLight(d: Capable): boolean {
+  if (d.brand === 'GROUP') return !!d.members?.length && d.members.every(hasFullLight)
+  return d.kind === 'LIGHT' && FULL_LIGHT_BRANDS.has(d.brand)
+}
+
 /** Which light controls beyond on/off the device supports. */
-export function lightCapabilities(d: Device): LightCapabilities {
-  const full = d.kind === 'LIGHT' && FULL_LIGHT_BRANDS.has(d.brand)
+export function lightCapabilities(d: Capable): LightCapabilities {
+  const full = hasFullLight(d)
   return { brightness: full, color: full, whiteTemp: full }
 }

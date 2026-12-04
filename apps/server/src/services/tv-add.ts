@@ -1,3 +1,4 @@
+import { withRoom } from "./device-rows.js";
 import { isIPv4 } from "node:net";
 import { badInput, coded, notFound } from "../api-errors.js";
 import type { Brand } from "../generated/prisma/client.js";
@@ -16,7 +17,7 @@ export async function addTvByIp(deps: Pick<ServiceDeps, "prisma" | "manager">, i
   await deps.manager.recordDiscovered(found);
   const row = await deps.prisma.device.findUnique({
     where: { brand_externalId: { brand: found.brand, externalId: found.externalId } },
-    include: { room: true },
+    include: withRoom,
   });
   if (!row) throw notFound("Device");
   return row;

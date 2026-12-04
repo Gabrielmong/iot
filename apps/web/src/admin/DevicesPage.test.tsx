@@ -149,6 +149,31 @@ describe('DevicesPage', () => {
     expect(dialog.getByLabelText('MAC address')).toHaveValue('aa:bb:cc:dd:ee:ff')
   })
 
+  it('opens New group with only the free lights, switches and plugs', async () => {
+    setup([
+      adminDeviceFixture({ id: 'l1', name: 'Lamp', kind: 'LIGHT', adopted: true }),
+      adminDeviceFixture({ id: 'c1', name: 'Porch cam', brand: 'SWANN', kind: 'CAMERA', adopted: true }),
+    ])
+    fireEvent.click(await screen.findByRole('button', { name: 'New group' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'New group' }))
+    expect(dialog.getByRole('checkbox', { name: 'Lamp' })).toBeInTheDocument()
+    expect(dialog.queryByRole('checkbox', { name: 'Porch cam' })).not.toBeInTheDocument()
+  })
+
+  it('edits a group from its menu and shows which group each member is in', async () => {
+    setup([
+      adminDeviceFixture({ id: 'g1', name: 'Kitchen', brand: 'GROUP', kind: 'LIGHT', adopted: true, memberIds: ['k1', 'k2'] }),
+      adminDeviceFixture({ id: 'k1', name: 'Kitchen 1', kind: 'LIGHT', adopted: true, groupId: 'g1' }),
+      adminDeviceFixture({ id: 'k2', name: 'Kitchen 2', kind: 'LIGHT', adopted: true, groupId: 'g1' }),
+    ])
+    expect(await screen.findAllByText('In Kitchen')).toHaveLength(2)
+    fireEvent.click(screen.getByRole('button', { name: 'Options for Kitchen' }))
+    expect(screen.queryByRole('menuitem', { name: 'Rename / move room' })).not.toBeInTheDocument()
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Edit group' }))
+    const dialog = within(await screen.findByRole('dialog', { name: 'Edit Kitchen' }))
+    expect(dialog.getByRole('checkbox', { name: 'Kitchen 2' })).toBeChecked()
+  })
+
   it('shows no Kasa hint once credentials are saved', async () => {
     setup([adminDeviceFixture({ adopted: true })], true)
     await screen.findByRole('region', { name: 'Your devices' })

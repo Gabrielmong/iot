@@ -9,6 +9,7 @@ export const DEVICE = graphql(`
       connection
       streamSource
       ip
+      members { ...DeviceFields }
     }
   }
 `)

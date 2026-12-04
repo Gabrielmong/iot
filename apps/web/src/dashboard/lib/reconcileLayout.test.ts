@@ -40,6 +40,13 @@ describe('reconcileLayout', () => {
     expect(view(reconcileLayout([{ widget: 'SUN', widgetId: 'SUN', size: 'S1x1' }], []))).toEqual(['widget:SUN:S1x1'])
   })
 
+  it("puts a group where its first placed light was, once, when the lights are now grouped", () => {
+    const g = deviceFixture({ id: 'g', brand: 'GROUP', kind: 'LIGHT' })
+    const entries: LayoutEntry[] = [{ deviceId: 'k1', size: 'W2x1' }, { deviceId: 'a', size: 'S1x1' }, { deviceId: 'k2', size: 'S1x1' }]
+    const groupOf = new Map([['k1', 'g'], ['k2', 'g']])
+    expect(view(reconcileLayout(entries, [a, g], [], { appendUnplaced: false, groupOf }))).toEqual(['g:W2x1', 'a:S1x1'])
+  })
+
   it('leaves unplaced devices out when not appending (Home)', () => {
     expect(view(reconcileLayout([{ deviceId: 'b', size: 'W2x1' }], [a, b, c], [], { appendUnplaced: false }))).toEqual(['b:W2x1'])
     expect(view(reconcileLayout(undefined, [a, b], [], { appendUnplaced: false }))).toEqual([])

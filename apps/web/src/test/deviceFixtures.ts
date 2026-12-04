@@ -3,7 +3,9 @@ import type { DeviceFieldsFragment } from '../gql/graphql'
 type Device = DeviceFieldsFragment
 type Light = NonNullable<Device['state']['light']>
 
-export type DeviceOpts = Partial<Pick<Device, 'id' | 'name' | 'brand' | 'kind' | 'status' | 'parentId' | 'room'>> & {
+export type DeviceOpts = Partial<Pick<Device, 'id' | 'name' | 'brand' | 'kind' | 'status' | 'parentId' | 'groupId' | 'room'>> & {
+  /** A group's members as (kind, brand) pairs; ids m1, m2, … unless given. */
+  members?: { id?: string; kind: Device['kind']; brand: Device['brand'] }[]
   online?: boolean
   on?: boolean | null
   computer?: Device['computer']
@@ -37,6 +39,8 @@ export function deviceFixture(o: DeviceOpts = {}, light: Light | null = null): D
     model: null,
     room: room && { __typename: 'Room', ...room },
     parentId: o.parentId ?? null,
+    groupId: o.groupId ?? null,
+    members: (o.members ?? []).map((m, i) => ({ __typename: 'Device', id: m.id ?? `m${i + 1}`, kind: m.kind, brand: m.brand })),
     status: o.status ?? 'OK',
     connection: 'LOCAL',
     tv: null,

@@ -1,16 +1,16 @@
 import { badInput } from "../api-errors.js";
 import type { Brand, DeviceKind } from "../generated/prisma/client.js";
+import { supportsLightDetails } from "../devices/groups/light-support.js";
 import type { DeviceAction } from "./steps.js";
 
-type DeviceInfo = { kind: DeviceKind; brand: Brand };
+export { supportsLightDetails };
+
+/** members: a group's devices, whose shared capabilities are the group's. */
+type DeviceInfo = { kind: DeviceKind; brand: Brand; members?: { kind: DeviceKind; brand: Brand }[] };
 /** hasAgent: the PC runs HomeAgent, so it can be put to sleep or shut down. */
 type SaveInfo = DeviceInfo & { hasAgent: boolean };
 
 const SWITCHABLE = new Set<DeviceKind>(["LIGHT", "SWITCH", "PLUG", "TV", "COMPUTER"]);
-const FULL_LIGHT_BRANDS = new Set<Brand>(["GOVEE", "TUYA"]);
-
-/** Govee and Tuya lights take brightness, color and white temperature; everything else only on/off. */
-export const supportsLightDetails = (d: DeviceInfo) => d.kind === "LIGHT" && FULL_LIGHT_BRANDS.has(d.brand);
 
 /** Lights, switches, plugs, TVs and computers; not a power strip whose outlets are shown on their own. */
 export const canUseInRoutine = (d: DeviceInfo & { hasAdoptedChildren: boolean }) => SWITCHABLE.has(d.kind) && !d.hasAdoptedChildren;

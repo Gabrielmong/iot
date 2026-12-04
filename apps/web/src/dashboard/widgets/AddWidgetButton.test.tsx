@@ -10,6 +10,7 @@ const data: WidgetData = {
   cameras: [],
   rooms: [],
   devices: [],
+  all: [],
 }
 
 const openMenu = () => fireEvent.click(screen.getByRole('button', { name: 'Add widget' }))

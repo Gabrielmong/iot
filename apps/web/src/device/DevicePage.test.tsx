@@ -68,6 +68,15 @@ describe('DevicePage', () => {
     expect(screen.getAllByText('Local (LAN)')).toHaveLength(1)
   })
 
+  it('shows a group with its controls and the lights in it', async () => {
+    const member = { ...deviceFixture({ id: 'k1', name: 'Kitchen 1', kind: 'LIGHT', groupId: 'd1' }), ...detailFields }
+    const group = { ...deviceFixture({ id: 'd1', name: 'Kitchen', kind: 'LIGHT', brand: 'GROUP' }), ...detailFields, members: [member] }
+    setup(group)
+    expect(await screen.findByRole('region', { name: 'Lights in this group' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Controls' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Kitchen 1' })).toHaveAttribute('href', '/devices/k1')
+  })
+
   it('shows the cloud chip in the header only for cloud devices', async () => {
     setup(detail({ connection: 'CLOUD' }))
     const heading = await screen.findByRole('heading', { name: 'Porch cam' })

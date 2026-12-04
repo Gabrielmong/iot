@@ -14,6 +14,7 @@ import { DeviceTableRow } from './DeviceTableRow'
 
 type Props = {
   devices: readonly AdminDevice[]
+  groupNames: ReadonlyMap<string, string>
   sort: Sort
   onSort: (key: SortKey) => void
   renderAction: (device: AdminDevice) => ReactNode
@@ -30,7 +31,7 @@ const COLUMNS: { key: SortKey; label: string }[] = [
 ]
 
 /** Adopted devices as a sortable table; an empty result offers to clear the filters. */
-export function DevicesTable({ devices, sort, onSort, renderAction, onClearFilters }: Props) {
+export function DevicesTable({ devices, groupNames, sort, onSort, renderAction, onClearFilters }: Props) {
   return (
     <Paper variant="outlined" sx={{ overflow: 'hidden' }}>
       <Table aria-label="Your devices" size="small" sx={{ '& td, & th': { borderColor: 'divider' }, '& td': { py: 1 } }}>
@@ -49,7 +50,7 @@ export function DevicesTable({ devices, sort, onSort, renderAction, onClearFilte
         </TableHead>
         <TableBody>
           {devices.map((d) => (
-            <DeviceTableRow key={d.id} device={d} action={renderAction(d)} />
+            <DeviceTableRow key={d.id} device={d} groupName={d.groupId ? groupNames.get(d.groupId) : undefined} action={renderAction(d)} />
           ))}
           {devices.length === 0 && (
             <TableRow>

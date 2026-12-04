@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { addDevice, addWidget, moveEntry, moveEntryBy, removeEntry, resizeEntry, toEntries } from '../lib/arrangeOps'
-import { type ArrangedTile, type LayoutEntry, reconcileLayout } from '../lib/reconcileLayout'
+import { type ArrangedTile, type LayoutEntry, type ReconcileOptions, reconcileLayout } from '../lib/reconcileLayout'
 import type { TileSize } from '../lib/tileSize'
 import type { Device } from '../types'
 import type { WidgetKind } from '../widgets/widgetKinds'
@@ -23,7 +23,7 @@ export function useArrange(
   devices: readonly Device[],
   onError: (message: string) => void,
   defaults: readonly LayoutEntry[] = [],
-  options: { appendUnplaced?: boolean } = {},
+  options: ReconcileOptions = {},
 ) {
   const layouts = useDashboardLayouts()
   const draft = useArrangeDraft()

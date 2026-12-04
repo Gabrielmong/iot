@@ -13,6 +13,7 @@ const data = (over: Partial<WidgetData> = {}): WidgetData => ({
   cameras: [cam],
   rooms: [{ id: 'r1', name: 'Living room', sortOrder: 0 }],
   devices: [cam],
+  all: [cam],
   ...over,
 })
 const tile = (widget: WidgetKind, targetId?: string): WidgetTileInfo => ({ key: `widget:${widget}`, widget, widgetId: widget, size: 'S1x1', ...(targetId ? { targetId } : {}) })

@@ -5,6 +5,7 @@ import { AdoptDialog } from './AdoptDialog'
 import { AddComputerDialog } from './computers/AddComputerDialog'
 import { AdoptPcDialog } from './computers/AdoptPcDialog'
 import { EditComputerDialog } from './computers/EditComputerDialog'
+import { GroupDialog } from './groups/GroupDialog'
 import { useHasAgent } from './computers/useHasAgent'
 import { ConfirmRemoveDialog } from './ConfirmRemoveDialog'
 import { PairTvDialog } from './pairing/PairTvDialog'
@@ -12,8 +13,8 @@ import { RenameMoveDialog } from './RenameMoveDialog'
 import { SetKeyDialog } from './SetKeyDialog'
 
 export type DeviceDialogState =
-  | { type: 'adopt' | 'edit' | 'key' | 'pair' | 'computer' | 'remove'; device: AdminDevice }
-  | { type: 'kasa' | 'addTv' | 'addComputer' | 'adoptPc' }
+  | { type: 'adopt' | 'edit' | 'group' | 'key' | 'pair' | 'computer' | 'remove'; device: AdminDevice }
+  | { type: 'kasa' | 'addTv' | 'addComputer' | 'adoptPc' | 'newGroup' }
   | null
 
 type Props = { state: DeviceDialogState; devices: readonly AdminDevice[]; rooms: readonly Room[]; onClose: () => void }
@@ -25,6 +26,7 @@ export function DeviceDialogs({ state, devices, rooms, onClose }: Props) {
     if (state.type === 'kasa') return <AddKasaDialog onClose={onClose} />
     if (state.type === 'addTv') return <AddTvDialog onClose={onClose} />
     if (state.type === 'adoptPc') return <AdoptPcDialog onClose={onClose} />
+    if (state.type === 'newGroup') return <GroupDialog devices={devices} rooms={rooms} onClose={onClose} />
     return <AddComputerDialog rooms={rooms} onClose={onClose} />
   }
   const { device } = state
@@ -33,6 +35,8 @@ export function DeviceDialogs({ state, devices, rooms, onClose }: Props) {
       return <AdoptDialog device={device} rooms={rooms} onClose={onClose} />
     case 'edit':
       return <RenameMoveDialog device={device} rooms={rooms} onClose={onClose} />
+    case 'group':
+      return <GroupDialog group={device} devices={devices} rooms={rooms} onClose={onClose} />
     case 'key':
       return <SetKeyDialog device={device} onClose={onClose} />
     case 'pair':

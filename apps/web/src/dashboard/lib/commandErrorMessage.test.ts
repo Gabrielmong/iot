@@ -13,4 +13,11 @@ describe('commandErrorMessage', () => {
   it('says a not-ready device needs setup', () => {
     expect(commandErrorMessage(graphqlError('DEVICE_NOT_READY'), 'Lamp')).toBe('Lamp needs setup')
   })
+
+  it('names the members of a group that did not respond', () => {
+    const error = new CombinedGraphQLErrors({
+      errors: [{ message: 'partial', extensions: { code: 'GROUP_PARTIAL', failed: ['Kitchen 3', 'Kitchen 4'] } }],
+    })
+    expect(commandErrorMessage(error, 'Kitchen')).toBe("Kitchen 3, Kitchen 4 didn't respond")
+  })
 })

@@ -18,6 +18,8 @@ export const ADMIN_DEVICE_FIELDS = graphql(`
     testable
     testBlockedReason
     mac
+    groupId
+    memberIds
   }
 `)
 
@@ -30,6 +32,18 @@ export const ADMIN_DEVICES = graphql(`
 export const ADOPT_DEVICE = graphql(`
   mutation AdoptDevice($id: ID!, $name: String!, $roomId: ID, $kind: DeviceKind) {
     adoptDevice(id: $id, name: $name, roomId: $roomId, kind: $kind) { ...AdminDeviceFields }
+  }
+`)
+
+export const CREATE_DEVICE_GROUP = graphql(`
+  mutation CreateDeviceGroup($input: DeviceGroupInput!) {
+    createDeviceGroup(input: $input) { ...AdminDeviceFields }
+  }
+`)
+
+export const UPDATE_DEVICE_GROUP = graphql(`
+  mutation UpdateDeviceGroup($id: ID!, $input: DeviceGroupInput!) {
+    updateDeviceGroup(id: $id, input: $input) { ...AdminDeviceFields }
   }
 `)
 

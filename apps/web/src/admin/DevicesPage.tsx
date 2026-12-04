@@ -17,6 +17,7 @@ import { useDeviceQueryState } from './devices/useDeviceQueryState'
 import { YourDevices } from './devices/YourDevices'
 import { filterDevices, sortDevices } from './lib/deviceQuery'
 import { healthCounts } from './lib/deviceStatus'
+import { groupNames } from './lib/groupNames'
 
 /** Admin devices: new devices to test and adopt, then the adopted ones as a searchable, sortable table. */
 export function DevicesPage() {
@@ -50,6 +51,7 @@ export function DevicesPage() {
           counts={healthCounts(mine)}
           actions={
             <Stack direction="row" spacing={1} sx={{ flexWrap: 'wrap' }}>
+              <Button onClick={() => setDialog({ type: 'newGroup' })}>New group</Button>
               <Button onClick={() => setDialog({ type: 'adoptPc' })}>Adopt this PC</Button>
               <Button onClick={() => setDialog({ type: 'addComputer' })}>Add PC</Button>
               <Button onClick={() => setDialog({ type: 'addTv' })}>Add TV</Button>
@@ -59,6 +61,7 @@ export function DevicesPage() {
         />
         <YourDevices
           devices={shown}
+          groupNames={groupNames(mine)}
           sort={query.sort}
           onSort={query.toggleSort}
           onClearFilters={query.clearFilters}

@@ -10,10 +10,10 @@ import type { AdminDevice } from '../types'
 import { HealthChip } from './HealthChip'
 import { KindIcon } from './KindIcon'
 
-type Props = { devices: readonly AdminDevice[]; renderAction: (device: AdminDevice) => ReactNode; onClearFilters: () => void }
+type Props = { devices: readonly AdminDevice[]; groupNames: ReadonlyMap<string, string>; renderAction: (device: AdminDevice) => ReactNode; onClearFilters: () => void }
 
 /** Phone layout: two-line rows (name and status, then room · brand/model · last seen) with no sideways scrolling. */
-export function DeviceCompactList({ devices, renderAction, onClearFilters }: Props) {
+export function DeviceCompactList({ devices, groupNames, renderAction, onClearFilters }: Props) {
   if (devices.length === 0) {
     return (
       <Box sx={{ textAlign: 'center', py: 4 }}>
@@ -42,7 +42,7 @@ export function DeviceCompactList({ devices, renderAction, onClearFilters }: Pro
               <HealthChip device={d} />
             </Box>
             <Typography variant="body2" color="text.secondary" noWrap>
-              {[d.room?.name ?? 'No room', [BRAND_LABELS[d.brand], d.model].filter(Boolean).join(' '), formatLastSeen(d.lastSeenAt)].join(' · ')}
+              {[d.groupId && groupNames.has(d.groupId) ? `In ${groupNames.get(d.groupId)}` : null, d.room?.name ?? 'No room', [BRAND_LABELS[d.brand], d.model].filter(Boolean).join(' '), formatLastSeen(d.lastSeenAt)].filter(Boolean).join(' · ')}
             </Typography>
           </Box>
           {renderAction(d)}

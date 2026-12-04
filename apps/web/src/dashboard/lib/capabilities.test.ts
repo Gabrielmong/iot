@@ -8,6 +8,13 @@ describe('capabilities', () => {
     }
   })
 
+  it('gives a group the light controls every member has', () => {
+    const all = deviceFixture({ brand: 'GROUP', kind: 'LIGHT', members: [{ kind: 'LIGHT', brand: 'GOVEE' }, { kind: 'LIGHT', brand: 'TUYA' }] })
+    expect(lightCapabilities(all)).toEqual({ brightness: true, color: true, whiteTemp: true })
+    const mixed = deviceFixture({ brand: 'GROUP', kind: 'LIGHT', members: [{ kind: 'LIGHT', brand: 'GOVEE' }, { kind: 'LIGHT', brand: 'KASA' }] })
+    expect(lightCapabilities(mixed)).toEqual({ brightness: false, color: false, whiteTemp: false })
+  })
+
   it('gives switches, plugs and other lights no extra controls', () => {
     const none = { brightness: false, color: false, whiteTemp: false }
     expect(lightCapabilities(deviceFixture({ kind: 'PLUG' }))).toEqual(none)

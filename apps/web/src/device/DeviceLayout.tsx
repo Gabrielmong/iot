@@ -10,6 +10,7 @@ import { ComputerCard } from './computer/ComputerCard'
 import { PowerHistoryCard } from './computer/history/PowerHistoryCard'
 import { LazyPcStatsCard } from './computer/stats/LazyPcStatsCard'
 import { TvRemoteCard } from './tv/TvRemoteCard'
+import { GroupMembersCard } from './group/GroupMembersCard'
 import { CameraPreview } from './preview/CameraPreview'
 import { PreviewCard } from './preview/PreviewCard'
 import type { DeviceDetail } from './types'
@@ -17,7 +18,7 @@ import type { DeviceDetail } from './types'
 const twoColumns = { display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: 2, alignItems: 'start' }
 
 /**
- * Header, then preview | controls (switchable kinds), the live view (cameras), the remote (TVs) or the
+ * Header, then preview | controls (switchable kinds), a group's devices, the live view (cameras), the remote (TVs) or the
  * Wake | history cards (computers, then live stats when the viewer may see them and the agent is connected),
  * then info | admin.
  * The admin card renders only for admins. Sections rise in one after another.
@@ -60,6 +61,11 @@ export function DeviceLayout({ device }: { device: DeviceDetail }) {
                 <ControlsCard device={device} />
               </RevealItem>
             </Box>
+          )}
+          {device.brand === 'GROUP' && (
+            <RevealItem>
+              <GroupMembersCard kind={device.kind} members={device.members} />
+            </RevealItem>
           )}
           <Box sx={twoColumns}>
             <RevealItem>

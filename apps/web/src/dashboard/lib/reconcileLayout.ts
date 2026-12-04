@@ -22,6 +22,8 @@ export function entryKey(entry: LayoutEntry): string {
   return 'widget' in entry ? widgetKey(entry.widgetId) : entry.deviceId
 }
 
+export type ReconcileOptions = { appendUnplaced?: boolean; groupOf?: ReadonlyMap<string, string> }
+
 const widgetTile = (e: WidgetEntry): WidgetTileInfo => ({
   key: widgetKey(e.widgetId),
   widget: e.widget,
@@ -34,13 +36,14 @@ const widgetTile = (e: WidgetEntry): WidgetTileInfo => ({
  * Applies a stored arrangement (or `defaults` when nothing is stored) to the tab's live devices
  * (already in server order): entries keep their order and size, widgets always stay, entries for
  * devices not in the tab are dropped, and devices without an entry are appended at 1x1, unless
- * `appendUnplaced` is false (Home shows only what was put there).
+ * `appendUnplaced` is false (Home shows only what was put there). An entry for a device now in a group
+ * (`groupOf`: member id → group id) stands for its group, so the group takes its first member's place.
  */
 export function reconcileLayout(
   entries: readonly LayoutEntry[] | undefined,
   devices: readonly Device[],
   defaults: readonly LayoutEntry[] = [],
-  { appendUnplaced = true }: { appendUnplaced?: boolean } = {},
+  { appendUnplaced = true, groupOf }: ReconcileOptions = {},
 ): ArrangedTile[] {
   const byId = new Map(devices.map((d) => [d.id, d]))
   const placed: ArrangedTile[] = []
@@ -49,10 +52,11 @@ export function reconcileLayout(
       placed.push(widgetTile(entry))
       continue
     }
-    const device = byId.get(entry.deviceId)
+    const groupId = groupOf?.get(entry.deviceId)
+    const device = byId.get(entry.deviceId) ?? (groupId !== undefined ? byId.get(groupId) : undefined)
     if (!device) continue
     placed.push({ key: device.id, device, size: entry.size })
-    byId.delete(entry.deviceId)
+    byId.delete(device.id)
   }
   if (!appendUnplaced) return placed
   return [...placed, ...[...byId.values()].map((device) => ({ key: device.id, device, size: 'S1x1' as const }))]

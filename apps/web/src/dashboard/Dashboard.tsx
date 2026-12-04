@@ -26,6 +26,7 @@ import { devicesToAdd } from './lib/devicesToAdd'
 import { devicesToTurnOff } from './lib/devicesToTurnOff'
 import { ALL_DEVICES_NAME } from './lib/roomSummaries'
 import { ALL_TAB, HOME_TAB } from './lib/roomTabs'
+import { groupOf } from './lib/groupOf'
 import { RoomHeader } from './RoomHeader'
 import { RoutineRow } from './routines/RoutineRow'
 import { useScrollMemory } from './useScrollMemory'
@@ -51,7 +52,7 @@ export function Dashboard({ isAdmin, room, showBack = false }: { isAdmin: boolea
   const name = isHome ? 'Home' : tab === ALL_TAB ? ALL_DEVICES_NAME : (tabs.find((r) => r.id === tab)?.name ?? ALL_DEVICES_NAME)
   const widgetData = useWidgetData(devices, rooms)
   const { weather } = widgetData
-  const arrange = useArrange(tab, tiles, setError, defaultWidgets(tab, weather), { appendUnplaced: !isHome })
+  const arrange = useArrange(tab, tiles, setError, defaultWidgets(tab, weather), { appendUnplaced: !isHome, groupOf: groupOf(devices) })
   const shown = arrange.tiles.flatMap((t) => ('device' in t ? [t.device] : []))
   const hasContent = isHome ? arrange.tiles.length > 0 : tiles.length > 0
   // Home is only what was placed on it, so it waits for the saved layout rather than showing itself empty.

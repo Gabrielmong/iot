@@ -8,6 +8,8 @@ import { DevicesTable } from './DevicesTable'
 
 type Props = {
   devices: readonly AdminDevice[]
+  /** Group id → name, for the "In <group>" line on members. */
+  groupNames: ReadonlyMap<string, string>
   sort: Sort
   onSort: (key: SortKey) => void
   renderAction: (device: AdminDevice) => ReactNode
@@ -15,11 +17,11 @@ type Props = {
 }
 
 /** The adopted devices: a sortable table, or compact rows on a phone. */
-export function YourDevices({ devices, sort, onSort, renderAction, onClearFilters }: Props) {
+export function YourDevices({ devices, groupNames, sort, onSort, renderAction, onClearFilters }: Props) {
   const phone = useMediaQuery(useTheme().breakpoints.down('sm'))
   return phone ? (
-    <DeviceCompactList devices={devices} renderAction={renderAction} onClearFilters={onClearFilters} />
+    <DeviceCompactList devices={devices} groupNames={groupNames} renderAction={renderAction} onClearFilters={onClearFilters} />
   ) : (
-    <DevicesTable devices={devices} sort={sort} onSort={onSort} renderAction={renderAction} onClearFilters={onClearFilters} />
+    <DevicesTable devices={devices} groupNames={groupNames} sort={sort} onSort={onSort} renderAction={renderAction} onClearFilters={onClearFilters} />
   )
 }

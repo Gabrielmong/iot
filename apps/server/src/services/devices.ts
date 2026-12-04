@@ -4,6 +4,7 @@ import type { DeviceKind, Prisma, PrismaClient } from "../generated/prisma/clien
 import { publishDevicesChanged } from "../graphql/pubsub.js";
 import type { ServiceDeps } from "./deps.js";
 import { deviceRow, type DeviceRow } from "./device-rows.js";
+import { assertMemberKind, assertParentUngrouped, syncGroupKindOf } from "./group-member-rules.js";
 import { parseStatePatch, type StatePatchInput } from "./state-patch.js";
 import { parseName } from "./user-input.js";
 
@@ -14,6 +15,7 @@ export type DeviceSettings = { name?: string | null; roomId?: string | null; kin
 
 /** Adopts a discovered device: it appears on dashboards and its driver starts controlling it. */
 export async function adoptDevice(deps: Deps, id: string, settings: DeviceSettings & { name: string }): Promise<DeviceRow> {
+  await assertParentUngrouped(deps.prisma, id);
   return saveDevice(deps, id, { ...(await deviceUpdate(deps.prisma, id, settings)), adopted: true });
 }
 
@@ -46,6 +48,7 @@ export async function setDeviceState(deps: Deps, id: string, input: StatePatchIn
 async function saveDevice(deps: Deps, id: string, data: Prisma.DeviceUncheckedUpdateInput): Promise<DeviceRow> {
   const { count } = await deps.prisma.device.updateMany({ where: { id }, data });
   if (count === 0) throw notFound("Device");
+  if (data.kind) await syncGroupKindOf(deps.prisma, id);
   await deps.manager.refresh(); // adoption or a kind change alters what the drivers control
   await publishDevicesChanged(deps.pubsub);
   const row = await deviceRow(deps.prisma, id);
@@ -60,8 +63,10 @@ async function deviceUpdate(prisma: PrismaClient, id: string, s: DeviceSettings)
   const data: Prisma.DeviceUncheckedUpdateInput = {};
   if (s.name != null) data.name = parseName(s.name, "Device name");
   if (s.kind != null) {
-    const current = (await prisma.device.findUnique({ where: { id }, select: { kind: true } }))?.kind;
-    if (current && s.kind !== current && (DRIVER_KINDS.has(current) || DRIVER_KINDS.has(s.kind))) throw badInput("TVs and computers keep their kind");
+    const current = await prisma.device.findUnique({ where: { id }, select: { kind: true, brand: true } });
+    if (current?.brand === "GROUP" && s.kind !== current.kind) throw badInput("A group's type follows its devices");
+    if (s.kind !== current?.kind) await assertMemberKind(prisma, id, s.kind);
+    if (current && s.kind !== current.kind && (DRIVER_KINDS.has(current.kind) || DRIVER_KINDS.has(s.kind))) throw badInput("TVs and computers keep their kind");
     data.kind = s.kind;
   }
   if (s.roomId !== undefined) {

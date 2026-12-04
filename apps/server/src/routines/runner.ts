@@ -14,7 +14,8 @@ export type RunAs = { userId: string } | null;
 
 export type RunnerDeps = {
   setState(deviceId: string, patch: StatePatch): Promise<void>;
-  device(id: string): Promise<{ id: string; name: string; kind: DeviceKind; brand: Brand } | null>;
+  /** members: a group's devices (their shared capabilities are the group's). */
+  device(id: string): Promise<{ id: string; name: string; kind: DeviceKind; brand: Brand; members?: { kind: DeviceKind; brand: Brand }[] } | null>;
   canAccess(userId: string, deviceId: string): Promise<boolean>;
   /** Whether the user may sleep / shut down that PC. */
   canPower(userId: string, deviceId: string): Promise<boolean>;

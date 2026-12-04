@@ -1,13 +1,14 @@
 import type { PrismaClient, User } from "../generated/prisma/client.js";
+import { grantedDeviceIds } from "../services/granted-ids.js";
 import { canSeeRoutine } from "./access.js";
 import type { Problem, RunSnapshot } from "./run-outcome.js";
 
 export type DeviceVisibility = (deviceId: string) => boolean;
 
-/** Admins see every device; users the ones granted to them. */
+/** Admins see every device; users the ones granted to them (directly or via their group). */
 export async function deviceVisibility(prisma: PrismaClient, user: Pick<User, "id" | "role">): Promise<DeviceVisibility> {
   if (user.role === "ADMIN") return () => true;
-  const granted = new Set((await prisma.deviceGrant.findMany({ where: { userId: user.id } })).map((g) => g.deviceId));
+  const granted = await grantedDeviceIds(prisma, user.id);
   return (id) => granted.has(id);
 }
 

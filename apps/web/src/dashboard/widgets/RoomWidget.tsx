@@ -4,7 +4,7 @@ import Typography from '@mui/material/Typography'
 import type { Device, Room } from '../types'
 import { roomStatus } from './lib/roomStatus'
 
-/** A room's name, what is on there and what isn't responding. The tile opens the room. */
+/** `devices`: every device the viewer can see (see `roomStatus`). A room's name, what is on there and what isn't responding. The tile opens the room. */
 export function RoomWidget({ room, devices }: { room: Room; devices: readonly Device[] }) {
   const { on, offline } = roomStatus(devices, room.id)
   return (

@@ -35,7 +35,7 @@ describe('RoomWidget', () => {
 
 describe('Room widget tile', () => {
   it('opens the room when tapped', async () => {
-    const data = { routines: [], cameras: [], devices: [plug('a', true)], rooms: [{ id: 'r2', name: 'Kitchen', sortOrder: 0 }] }
+    const data = { routines: [], cameras: [], devices: [plug('a', true)], all: [plug('a', true)], rooms: [{ id: 'r2', name: 'Kitchen', sortOrder: 0 }] }
     render(
       <MemoryRouter>
         <Routes>

@@ -9,6 +9,7 @@ import { cameraControlResolvers } from "./camera-controls.js";
 import { cameraGroupResolvers } from "./camera-groups.js";
 import { deployResolvers } from "./deploys.js";
 import { deviceResolvers } from "./devices.js";
+import { deviceGroupResolvers } from "./device-groups.js";
 import { homeResolvers } from "./home.js";
 import { integrationResolvers } from "./integrations.js";
 import { layoutResolvers } from "./layouts.js";
@@ -40,6 +41,7 @@ export const resolvers = {
     ...authResolvers.Mutation,
     ...homeResolvers.Mutation,
     ...deviceResolvers.Mutation,
+    ...deviceGroupResolvers.Mutation,
     ...computerResolvers.Mutation,
     ...agentResolvers.Mutation,
     ...computerGrantResolvers.Mutation,
@@ -56,7 +58,7 @@ export const resolvers = {
     ...cameraControlResolvers.Mutation,
     ...deployResolvers.Mutation,
   },
-  Device: computerResolvers.Device,
+  Device: { ...computerResolvers.Device, ...deviceGroupResolvers.Device },
   ComputerInfo: computerGrantResolvers.ComputerInfo,
   Subscription: { ...subscriptionResolvers.Subscription, ...pcPowerResolvers.Subscription, ...pcStatsResolvers.Subscription, ...weatherResolvers.Subscription },
 };

@@ -1,3 +1,4 @@
+import { withRoom } from "./device-rows.js";
 import { KasaAuthError } from "@home/protocols";
 import { isIPv4 } from "node:net";
 import { badInput, coded, notFound } from "../api-errors.js";
@@ -25,7 +26,7 @@ export async function addKasaByIp(deps: ServiceDeps, ip: string): Promise<Device
   await deps.manager.recordDiscovered(found);
   const row = await deps.prisma.device.findUnique({
     where: { brand_externalId: { brand: "KASA", externalId: found.externalId } },
-    include: { room: true },
+    include: withRoom,
   });
   if (!row) throw notFound("Device");
   return row;

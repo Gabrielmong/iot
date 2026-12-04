@@ -3,6 +3,7 @@ import { CameraWidget } from './CameraWidget'
 import { ClockWidget } from './ClockWidget'
 import { MoonWidget } from './MoonWidget'
 import { OfflineWidget } from './OfflineWidget'
+import { summaryDevices } from './lib/summaryDevices'
 import { RainSoonWidget } from './RainSoonWidget'
 import { RoomWidget } from './RoomWidget'
 import { RoutineWidget } from './RoutineWidget'
@@ -25,7 +26,7 @@ export function WidgetBody({ tile, data }: { tile: WidgetTileInfo; data: WidgetD
     case 'CLOCK':
       return <ClockWidget size={tile.size} />
     case 'OFFLINE':
-      return <OfflineWidget devices={data.devices} size={tile.size} />
+      return <OfflineWidget devices={summaryDevices(data.all)} size={tile.size} />
     case 'ROUTINE': {
       const routine = data.routines.find((r) => r.id === tile.targetId)
       return routine ? <RoutineWidget routine={routine} /> : null
@@ -36,7 +37,7 @@ export function WidgetBody({ tile, data }: { tile: WidgetTileInfo; data: WidgetD
     }
     case 'ROOM': {
       const room = data.rooms.find((r) => r.id === tile.targetId)
-      return room ? <RoomWidget room={room} devices={data.devices} /> : null
+      return room ? <RoomWidget room={room} devices={data.all} /> : null
     }
   }
 }

@@ -43,7 +43,13 @@ export class RoutineService {
   ) {
     this.runner = new RoutineRunner({
       setState: (id, patch) => manager.setState(id, patch),
-      device: (id) => prisma.device.findFirst({ where: { id, adopted: true }, select: { id: true, name: true, kind: true, brand: true } }),
+      device: async (id) => {
+        const d = await prisma.device.findFirst({
+          where: { id, adopted: true },
+          select: { id: true, name: true, kind: true, brand: true, members: { select: { device: { select: { kind: true, brand: true } } } } },
+        });
+        return d && { ...d, members: d.members.map((m) => m.device) };
+      },
       canAccess: async (userId, deviceId) => {
         const user = await prisma.user.findUnique({ where: { id: userId } });
         return user !== null && canAccessDevice(prisma, user, deviceId);

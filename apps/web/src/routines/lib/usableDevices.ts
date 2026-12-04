@@ -5,8 +5,11 @@ import type { DraftAction } from './draft'
 
 const isRoutineDevice = (d: Device) => isSwitchable(d) || d.kind === 'TV' || d.kind === 'COMPUTER'
 
-/** Devices a routine step can use: lights, switches, plugs, TVs and computers (not a power strip whose outlets show). */
-export const usableDevices = (devices: readonly Device[]): Device[] => visibleTiles(devices).filter(isRoutineDevice)
+/**
+ * Devices a routine step can use: lights, switches, plugs, TVs and computers (not a power strip whose outlets
+ * show). Groups and their members are both offered.
+ */
+export const usableDevices = (devices: readonly Device[]): Device[] => visibleTiles(devices, { keepGroupMembers: true }).filter(isRoutineDevice)
 
 /** The action without settings the device doesn't support (mirrors the server's fitAction). */
 export function fitDraftAction(action: DraftAction, device: Device): DraftAction {

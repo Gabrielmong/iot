@@ -5,11 +5,11 @@ import MenuItem from '@mui/material/MenuItem'
 import { useState } from 'react'
 import type { AdminDevice } from '../types'
 
-export type DeviceAction = 'edit' | 'key' | 'pair' | 'computer' | 'remove'
+export type DeviceAction = 'edit' | 'group' | 'key' | 'pair' | 'computer' | 'remove'
 
 type Props = { device: AdminDevice; onAction: (action: DeviceAction) => void }
 
-/** The per-device "..." menu: rename / move, Tuya local key, Pair (TVs), Edit MAC / IP (computers), remove. */
+/** The per-device "..." menu: rename / move (Edit group for a group), Tuya local key, Pair (TVs), Edit MAC / IP (computers), remove. */
 export function DeviceMenu({ device, onAction }: Props) {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
   const pick = (action: DeviceAction) => {
@@ -22,7 +22,11 @@ export function DeviceMenu({ device, onAction }: Props) {
         <MoreVertIcon />
       </IconButton>
       <Menu open={anchor !== null} anchorEl={anchor} onClose={() => setAnchor(null)}>
-        <MenuItem onClick={() => pick('edit')}>Rename / move room</MenuItem>
+        {device.brand === 'GROUP' ? (
+          <MenuItem onClick={() => pick('group')}>Edit group</MenuItem>
+        ) : (
+          <MenuItem onClick={() => pick('edit')}>Rename / move room</MenuItem>
+        )}
         {device.brand === 'TUYA' && <MenuItem onClick={() => pick('key')}>Set Tuya local key</MenuItem>}
         {device.kind === 'TV' && <MenuItem onClick={() => pick('pair')}>Pair</MenuItem>}
         {device.brand === 'WOL' && <MenuItem onClick={() => pick('computer')}>Edit MAC / IP</MenuItem>}

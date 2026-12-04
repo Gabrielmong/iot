@@ -13,9 +13,11 @@ export type WidgetData = {
   cameras: readonly Device[]
   rooms: readonly Room[]
   devices: readonly Device[]
+  /** Every device the viewer can see, group members included (for summaries that count each device). */
+  all: readonly Device[]
 }
 
-export const NO_WIDGET_DATA: WidgetData = { routines: [], cameras: [], rooms: [], devices: [] }
+export const NO_WIDGET_DATA: WidgetData = { routines: [], cameras: [], rooms: [], devices: [], all: [] }
 
 /**
  * Live widget data around the devices and rooms the dashboard already holds (passed in, so their
@@ -26,6 +28,6 @@ export function useWidgetData(all: readonly Device[], rooms: readonly Room[]): W
   const { routines } = useRoutines()
   return useMemo(() => {
     const devices = visibleTiles(all)
-    return { weather, routines, rooms: roomTabs(rooms, devices), devices, cameras: devices.filter((d) => d.kind === 'CAMERA') }
+    return { weather, routines, rooms: roomTabs(rooms, devices), devices, all, cameras: devices.filter((d) => d.kind === 'CAMERA') }
   }, [weather, routines, rooms, all])
 }

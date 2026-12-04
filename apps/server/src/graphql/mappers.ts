@@ -46,6 +46,7 @@ export function toApiDevice(d: DeviceRow, state: DeviceState, viewer: Pick<User,
     ip: viewer.role === "ADMIN" ? d.ip : null,
     tv,
     computer,
+    groupId: d.membership?.groupId ?? null,
   };
 }
 
@@ -75,6 +76,8 @@ export function toApiAdminDevice(d: DeviceRow, facts: AdminDeviceFacts) {
     testable: !d.adopted && reason === null,
     testBlockedReason: reason,
     mac: d.brand === "WOL" ? macOfConfig(d.config) : null,
+    groupId: d.membership?.groupId ?? null,
+    memberIds: d.members.map((m) => m.deviceId),
   };
 }
 

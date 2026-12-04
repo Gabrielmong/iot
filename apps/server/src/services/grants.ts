@@ -2,17 +2,17 @@ import { badInput, notFound } from "../api-errors.js";
 import type { PrismaClient, User } from "../generated/prisma/client.js";
 import { publishDevicesChanged } from "../graphql/pubsub.js";
 import type { ServiceDeps } from "./deps.js";
+import { grantedDeviceIds } from "./granted-ids.js";
 import { GUEST_HIDDEN_KINDS, guestRefusalFor, hiddenFromGuests, isGuest } from "./guest-rules.js";
 
-/** Admins may operate every device; users only the ones granted to them. Always read fresh from the DB. */
+/** Admins may operate every device; users only the ones granted to them (directly or via their group). Always read fresh from the DB. */
 export async function canAccessDevice(prisma: PrismaClient, user: Pick<User, "id" | "role">, deviceId: string): Promise<boolean> {
   if (user.role === "ADMIN") return true;
   if (isGuest(user)) {
     const device = await prisma.device.findUnique({ where: { id: deviceId }, select: { kind: true } });
     if (device && hiddenFromGuests(device.kind)) return false;
   }
-  const grant = await prisma.deviceGrant.findUnique({ where: { userId_deviceId: { userId: user.id, deviceId } } });
-  return grant !== null;
+  return (await grantedDeviceIds(prisma, user.id, [deviceId])).has(deviceId);
 }
 
 export async function listGrants(prisma: PrismaClient, userId: string): Promise<string[]> {

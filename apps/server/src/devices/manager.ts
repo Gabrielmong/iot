@@ -7,12 +7,15 @@ import { probeSeen } from "./computers/computer-config.js";
 import { PowerHistory } from "./computers/power-history.js";
 import { WakeTracker } from "./computers/wake-tracker.js";
 import { AgentPresence } from "./computers/agent-presence.js";
-import { deviceNotFound, deviceNotReady, deviceUnreachable } from "./command-errors.js";
+import { deviceNotFound, deviceNotReady, deviceUnreachable, groupPartial } from "./command-errors.js";
 import { assertPatchFits, notReadyReason } from "./command-guard.js";
 import { COMMAND_TIMEOUT_MS, runCommand } from "./command-runner.js";
 import { deleteDeviceTree } from "./device-removal.js";
 import { DeviceRecords } from "./device-records.js";
 import { DiscoveryService } from "./discovery-service.js";
+import { runGroupCommand } from "./groups/group-command.js";
+import { GroupIndex } from "./groups/group-index.js";
+import { groupState } from "./groups/group-state.js";
 import { SerialQueue } from "./serial-queue.js";
 import { StateCache } from "./state-cache.js";
 import { StatusStore } from "./status-store.js";
@@ -41,6 +44,8 @@ const TRIAL_SWEEP_MS = 15_000;
 export class DeviceManager {
   private readonly cache = new StateCache();
   private readonly adopted = new AdoptedSet();
+  /** Groups and their members; a group's state is derived from its members' states. */
+  private readonly groups = new GroupIndex();
   private readonly discovery: DiscoveryService;
   private readonly statuses: StatusStore;
   private readonly records: DeviceRecords;
@@ -134,6 +139,7 @@ export class DeviceManager {
     const reason = notReadyReason(device);
     if (reason) throw deviceNotReady(deviceId, reason);
     assertPatchFits(device, patch);
+    if (device.brand === "GROUP") return this.setGroupState(deviceId, patch);
     const driver = this.driverFor(device.brand);
     if (!driver) throw deviceNotReady(deviceId, `no driver for ${device.brand}`);
 
@@ -148,6 +154,14 @@ export class DeviceManager {
     }
     if (result.unreachable) this.publishOffline(deviceId);
     throw result.error;
+  }
+
+  /** Sends the command to every member at once; throws GROUP_PARTIAL when some fail, DEVICE_UNREACHABLE when all do. */
+  private async setGroupState(groupId: string, patch: StatePatch): Promise<void> {
+    const { ok, failed } = await runGroupCommand(this.groups.membersOf(groupId), patch, (id, p) => this.setState(id, p));
+    if (failed.length === 0) return;
+    if (ok.length === 0) throw deviceUnreachable(groupId);
+    throw groupPartial(groupId, failed);
   }
 
   /**
@@ -204,7 +218,10 @@ export class DeviceManager {
   /** Re-syncs every driver with the adopted devices (after adopt, remove or a key change). */
   async refresh(): Promise<void> {
     for (const driver of this.drivers) await this.syncDriver(driver);
+    await this.groups.load(this.prisma);
+    this.adopted.replace("GROUP", this.groups.groupIds());
     this.cache.retain(this.adopted.all());
+    for (const id of this.groups.groupIds()) this.updateGroup(id);
   }
 
   /** Runs a brand's on-demand discovery (if it has one) and waits until what it found is recorded. */
@@ -300,6 +317,7 @@ export class DeviceManager {
     const waking = this.wakes.get(deviceId)?.status === "WAKING";
     if (state.on === true) this.wakes.sawOn(deviceId);
     if (!changed) return;
+    this.updateGroupOf(deviceId);
     if (this.adopted.brandOf(deviceId) === "WOL" && typeof state.on === "boolean" && state.on !== before) {
       const on = state.on;
       const source = from === "AGENT" ? "AGENT" : on && waking ? "WAKE" : "PROBE";
@@ -374,6 +392,20 @@ export class DeviceManager {
   /** Always published, even if the cache already said offline: the caller just learned it first-hand. */
   private publishOffline(deviceId: string): void {
     this.publishState(deviceId, this.cache.markOffline(deviceId));
+    this.updateGroupOf(deviceId);
+  }
+
+  private updateGroupOf(deviceId: string): void {
+    const groupId = this.groups.groupOf(deviceId);
+    if (groupId) this.updateGroup(groupId);
+  }
+
+  /** Recomputes a group's state from its members' and publishes it when it changed. */
+  private updateGroup(groupId: string): void {
+    const kind = this.groups.kindOf(groupId);
+    if (!kind) return;
+    const state = groupState(kind, this.groups.membersOf(groupId).map((m) => this.cache.get(m.id)));
+    if (this.cache.set(groupId, state)) this.publishState(groupId, state);
   }
 
   private publishState(deviceId: string, state: DeviceState): void {

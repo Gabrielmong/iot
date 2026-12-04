@@ -9,6 +9,8 @@ export const DEVICE_FIELDS = graphql(`
     model
     room { id name }
     parentId
+    groupId
+    members { id kind brand }
     status
     connection
     state {

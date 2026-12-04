@@ -16,6 +16,7 @@ const tele = ({ on = true, apps = ['YOUTUBE', 'NETFLIX'], canPowerOn = true }: T
     lastSeenAt: null,
     streamSource: null,
     ip: '192.168.0.235',
+    members: [],
   }) as DeviceDetail
 
 function setup(device: DeviceDetail, over: Record<string, Handler> = {}) {

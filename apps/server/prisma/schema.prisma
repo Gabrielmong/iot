@@ -22,6 +22,8 @@ enum Brand {
   SAMSUNG
   HISENSE
   WOL
+  /// A group of other devices (see DeviceGroupMember); no driver, controlled by fanning out to members.
+  GROUP
 }
 
 enum StreamSource {
@@ -110,6 +112,10 @@ model Device {
   grants       DeviceGrant[]
   cameraGroups CameraGroupMember[]
   powerEvents  PowerEvent[]
+  /// For a GROUP device: its members.
+  members      DeviceGroupMember[] @relation("GroupMembers")
+  /// The group this device belongs to (at most one).
+  membership   DeviceGroupMember?  @relation("GroupMembership")
   /// SHA-256 (hex) of the paired HomeAgent's token; null when the PC has no agent.
   agentTokenHash String?   @unique
   /// The agent version its last hello reported.
@@ -134,6 +140,17 @@ model PowerEvent {
   source   PowerSource @default(PROBE)
 
   @@index([deviceId, at])
+}
+
+/// A device in a GROUP device, at `position` (0 first). A device is in at most one group.
+model DeviceGroupMember {
+  groupId  String
+  group    Device @relation("GroupMembers", fields: [groupId], references: [id], onDelete: Cascade)
+  deviceId String @unique
+  device   Device @relation("GroupMembership", fields: [deviceId], references: [id], onDelete: Cascade)
+  position Int
+
+  @@id([groupId, deviceId])
 }
 
 model DeviceGrant {
